@@ -22,7 +22,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: 'postgresql',
       mountpoint: '/var/lib/postgresql',
       readonly: false,
@@ -51,17 +51,20 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: null,
-          fn: async () => {
-            const result = await postgresSub.exec([
-              'pg_isready',
-              '-q',
-              '-h',
-              '127.0.0.1',
-              '-d',
-              pgDatabase,
-              '-U',
-              pgUser,
-            ])
+          fn: async (signal) => {
+            const result = await postgresSub.exec(
+              [
+                'pg_isready',
+                '-q',
+                '-h',
+                '127.0.0.1',
+                '-d',
+                pgDatabase,
+                '-U',
+                pgUser,
+              ],
+              { abort: signal },
+            )
             if (result.exitCode !== 0) {
               return {
                 result: 'loading',
@@ -97,11 +100,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: i18n('Web Interface'),
-          fn: () =>
+          fn: (signal) =>
             sdk.healthCheck.checkWebUrl(
               effects,
               `http://127.0.0.1:${uiPort}/healthcheck`,
               {
+                signal,
                 successMessage: i18n('Miniflux is ready'),
                 errorMessage: i18n('Miniflux is not ready'),
               },
