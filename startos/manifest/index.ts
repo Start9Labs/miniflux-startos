@@ -13,7 +13,7 @@ export const manifest = setupManifest({
   volumes: ['main'],
   images: {
     miniflux: {
-      source: { dockerTag: 'miniflux/miniflux:2.3.6' },
+      source: { dockerTag: 'miniflux/miniflux:2.3.7' },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {
